@@ -11,11 +11,11 @@ jobs:
     steps:
       - name: Checkout this repository
         uses: actions/checkout@v4
-      - name: Checkout extension build system
+      - name: Checkout Aniyomi anime extension build system
         uses: actions/checkout@v4
         with:
-          repository: keiyoushi/extensions-source
-          ref: main
+          repository: yuzono/anime-extensions
+          ref: master
           path: build-root
       - name: Copy custom source modules
         run: |
@@ -31,13 +31,13 @@ jobs:
         working-directory: build-root
         run: |
           chmod +x ./gradlew
-          ./gradlew :src:en:oppaistream:assembleRelease :src:en:hstream:assembleRelease --stacktrace
+          ./gradlew :src:en:oppaistream:assembleDebug :src:en:hstream:assembleDebug --stacktrace
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
           name: aniyomi-extension-apks
           path: |
-            build-root/src/en/oppaistream/build/outputs/apk/release/*.apk
-            build-root/src/en/hstream/build/outputs/apk/release/*.apk
+            build-root/src/en/oppaistream/build/outputs/apk/debug/*.apk
+            build-root/src/en/hstream/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
