@@ -4,11 +4,11 @@ plugins {
     alias(kei.plugins.extension)
 }
 
-keiyoushi {
+yuzono {
     name = "Oppai Stream"
-    versionCode = 1
+    versionCode = 2
     contentWarning = ContentWarning.NSFW
-    libVersion = "1.6"
+    libVersion = "16"
 
     source {
         lang = "en"
