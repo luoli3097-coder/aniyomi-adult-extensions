@@ -8,7 +8,7 @@ keiyoushi {
     name = "Oppai Stream"
     versionCode = 1
     contentWarning = ContentWarning.NSFW
-    libVersion = "14"
+    libVersion = "1.6"
 
     source {
         lang = "en"
