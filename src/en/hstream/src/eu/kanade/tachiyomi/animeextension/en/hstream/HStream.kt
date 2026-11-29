@@ -24,8 +24,7 @@ abstract class HStream : AnimeHttpLegacySource() {
     override fun popularAnimeParse(response: Response): AnimesPage = parseListing(response)
     override fun latestAnimeRequest(page: Int): Request = GET("$baseUrl/?sort=recently-released${if (page > 1) "&page=$page" else ""}", headers)
     override fun latestAnimeParse(response: Response): AnimesPage = parseListing(response)
-    override fun searchAnimeRequest(page: Int, query: String, filters: AnimeFilterList): Request =
-        GET("$baseUrl/search?query=${java.net.URLEncoder.encode(query, "UTF-8")}&page=$page", headers)
+    override fun searchAnimeRequest(page: Int, query: String, filters: AnimeFilterList): Request = GET("$baseUrl/search?query=${java.net.URLEncoder.encode(query, "UTF-8")}&page=$page", headers)
     override fun searchAnimeParse(response: Response): AnimesPage = parseListing(response)
 
     private fun parseListing(response: Response): AnimesPage {
