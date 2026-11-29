@@ -20,6 +20,7 @@ jobs:
       - name: Copy custom source modules
         run: |
           mkdir -p build-root/src/en
+          rm -rf build-root/src/en/oppaistream build-root/src/en/hstream
           cp -R src/en/oppaistream build-root/src/en/
           cp -R src/en/hstream build-root/src/en/
       - name: Set up Java
