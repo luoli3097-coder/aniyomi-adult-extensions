@@ -10,8 +10,7 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.get
 import keiyoushi.source.AniSource
 import keiyoushi.source.model.SAnimeUpdate
-import keiyoushi.utils.asJsoup
-import okhttp3.Response
+import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.util.Locale
 
@@ -25,17 +24,17 @@ abstract class HStream : AniSource() {
         blockedTerms.none(text.lowercase(Locale.ROOT)::contains)
 
     override suspend fun getPopularAnime(page: Int): AnimesPage =
-        client.get("$baseUrl/browse${if (page > 1) "?page=$page" else ""}").use { parseListing(it.asJsoup()) }
+        client.get("$baseUrl/browse${if (page > 1) "?page=$page" else ""}").use { parseListing(Jsoup.parse(it.body?.string().orEmpty(), baseUrl)) }
 
     override suspend fun getLatestUpdates(page: Int): AnimesPage =
-        client.get("$baseUrl/?sort=recently-released${if (page > 1) "&page=$page" else ""}").use { parseListing(it.asJsoup()) }
+        client.get("$baseUrl/?sort=recently-released${if (page > 1) "&page=$page" else ""}").use { parseListing(Jsoup.parse(it.body?.string().orEmpty(), baseUrl)) }
 
     override suspend fun getSearchAnime(
         page: Int,
         query: String,
         filters: AnimeFilterList,
     ): AnimesPage =
-        client.get("$baseUrl/search?query=${java.net.URLEncoder.encode(query, "UTF-8")}&page=$page").use { parseListing(it.asJsoup()) }
+        client.get("$baseUrl/search?query=${java.net.URLEncoder.encode(query, "UTF-8")}&page=$page").use { parseListing(Jsoup.parse(it.body?.string().orEmpty(), baseUrl)) }
 
     private fun parseListing(doc: Document): AnimesPage {
         val entries = doc.select("a[href^=/hentai/]").mapNotNull { a ->
@@ -49,7 +48,7 @@ abstract class HStream : AniSource() {
             if (title.isBlank() || !allowed("$title ${card.text()}")) return@mapNotNull null
             SAnime.create().apply {
                 this.title = title
-                url = href.removePrefix(baseUrl)
+                this.url = href.removePrefix(baseUrl)
                 thumbnail_url = image?.let {
                     it.absUrl("data-src").ifBlank {
                         it.absUrl("data-original").ifBlank { it.absUrl("src") }
@@ -69,7 +68,7 @@ abstract class HStream : AniSource() {
         fetchEpisodes: Boolean,
     ): SAnimeUpdate {
         val url = if (anime.url.startsWith("http")) anime.url else baseUrl + anime.url
-        val doc = client.get(url).use { it.asJsoup() }
+        val doc = client.get(url).use { Jsoup.parse(it.body?.string().orEmpty(), baseUrl) }
 
         val updatedAnime = if (fetchDetails) {
             val title = doc.selectFirst("h1")?.text().orEmpty().ifBlank { doc.title() }
@@ -96,7 +95,7 @@ abstract class HStream : AniSource() {
                 if (href.isBlank() || name.isBlank() || !allowed(name)) return@mapNotNull null
                 SEpisode.create().apply {
                     this.name = name
-                    url = href.removePrefix(baseUrl)
+                    this.url = href.removePrefix(baseUrl)
                     episode_number = Regex("([0-9]+(?:\\.[0-9]+)?)$")
                         .find(name)?.groupValues?.get(1)?.toFloatOrNull() ?: 1f
                 }
@@ -113,7 +112,7 @@ abstract class HStream : AniSource() {
 
     override suspend fun fetchVideoList(hoster: Hoster): List<Video> {
         val url = if (hoster.hosterUrl.startsWith("http")) hoster.hosterUrl else baseUrl + hoster.hosterUrl
-        val doc = client.get(url).use { it.asJsoup() }
+        val doc = client.get(url).use { Jsoup.parse(it.body?.string().orEmpty(), baseUrl) }
         val urls = linkedSetOf<String>()
         doc.select("video source[src], video[src], source[src], a[href$=.mp4], a[href$=.m3u8]").forEach { element ->
             val videoUrl = element.absUrl("src").ifBlank { element.absUrl("href") }
