@@ -1,0 +1,43 @@
+name: Build extension APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+      - name: Checkout extension build system
+        uses: actions/checkout@v4
+        with:
+          repository: keiyoushi/extensions-source
+          ref: main
+          path: build-root
+      - name: Copy custom source modules
+        run: |
+          mkdir -p build-root/src/en
+          cp -R src/en/oppaistream build-root/src/en/
+          cp -R src/en/hstream build-root/src/en/
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build APKs
+        working-directory: build-root
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :src:en:oppaistream:assembleRelease :src:en:hstream:assembleRelease --stacktrace
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aniyomi-extension-apks
+          path: |
+            build-root/src/en/oppaistream/build/outputs/apk/release/*.apk
+            build-root/src/en/hstream/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
