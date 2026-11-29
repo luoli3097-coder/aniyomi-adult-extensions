@@ -31,6 +31,7 @@ jobs:
         working-directory: build-root
         run: |
           chmod +x ./gradlew
+          ./gradlew :src:en:oppaistream:spotlessApply :src:en:hstream:spotlessApply
           ./gradlew :src:en:oppaistream:assembleDebug :src:en:hstream:assembleDebug --stacktrace
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
